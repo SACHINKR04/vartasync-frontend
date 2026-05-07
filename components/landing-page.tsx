@@ -9,6 +9,62 @@ interface Props {
   onNavigate?: (page: string) => void
 }
 
+function TerminalWave({ accent }: { accent: string }) {
+  const [bars, setBars] = useState<{h: string, d: string}[]>([])
+  useEffect(() => {
+    setBars([...Array(12)].map((_, i) => ({
+      h: `${8 + Math.random() * 12}px`,
+      d: `${i * 0.1}s`
+    })))
+  }, [])
+  const displayBars = bars.length ? bars : [...Array(12)].map((_, i) => ({ h: "14px", d: `${i * 0.1}s` }))
+  return (
+    <div className="flex flex-1 items-center justify-center gap-0.5">
+      {displayBars.map((b, i) => (
+        <div key={i} className="w-0.5 animate-pulse rounded-full" style={{ height: b.h, backgroundColor: accent, animationDelay: b.d }} />
+      ))}
+    </div>
+  )
+}
+
+function MetricChart({ accent, dark }: { accent: string, dark: boolean }) {
+  const [bars, setBars] = useState<string[]>([])
+  useEffect(() => {
+    setBars([...Array(12)].map(() => `${20 + Math.random() * 80}%`))
+  }, [])
+  const displayBars = bars.length ? bars : [...Array(12)].map(() => "50%")
+  return (
+    <div className="mt-4 flex h-8 items-end gap-1">
+      {displayBars.map((h, j) => (
+        <div key={j} className="flex-1 rounded-t transition-colors duration-300" style={{ height: h, backgroundColor: j > 8 ? accent : dark ? "#2a2a3a" : "#d0ddd5" }} />
+      ))}
+    </div>
+  )
+}
+
+function StepWave({ index, dark }: { index: number, dark: boolean }) {
+  const [bars, setBars] = useState<{h: string, bg: string}[]>([])
+  useEffect(() => {
+    setBars([...Array(20)].map((_, j) => ({
+      h: `${10 + Math.sin(j * 0.5 + index) * 20 + Math.random() * 10}px`,
+      bg: dark ? `rgba(0,255,136,${0.3 + Math.random() * 0.4})` : `rgba(0,180,100,${0.2 + Math.random() * 0.3})`
+    })))
+  }, [index, dark])
+  const displayBars = bars.length ? bars : [...Array(20)].map((_, j) => ({
+    h: `${10 + Math.sin(j * 0.5 + index) * 20 + 5}px`,
+    bg: dark ? `rgba(0,255,136,0.5)` : `rgba(0,180,100,0.35)`
+  }))
+  return (
+    <div className="mt-4 h-16 rounded-lg transition-colors duration-300" style={{ backgroundColor: dark ? "rgba(42,42,58,0.3)" : "rgba(0,200,100,0.05)" }}>
+      <div className="flex h-full items-center justify-center gap-0.5">
+        {displayBars.map((b, j) => (
+          <div key={j} className="w-0.5 rounded-full" style={{ height: b.h, backgroundColor: b.bg }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function LandingPage({ onLogin, onNavigate }: Props) {
   const [hoverCta, setHoverCta] = useState(false)
   const { theme, setTheme } = useTheme()
@@ -193,11 +249,7 @@ export function LandingPage({ onLogin, onNavigate }: Props) {
                           <Mic className="h-3 w-3" style={{ color: t.accent }} />
                           <span className="text-[10px]" style={{ color: t.accent }}>Listening...</span>
                         </div>
-                        <div className="flex flex-1 items-center justify-center gap-0.5">
-                          {[...Array(12)].map((_, i) => (
-                            <div key={i} className="w-0.5 animate-pulse rounded-full" style={{ height: `${8 + Math.random() * 12}px`, backgroundColor: t.accent, animationDelay: `${i * 0.1}s` }} />
-                          ))}
-                        </div>
+                        <TerminalWave accent={t.accent} />
                       </div>
                     </div>
                     <div className="space-y-3 rounded-xl border p-3 transition-colors duration-300" style={{ borderColor: t.border, backgroundColor: t.bgCard }}>
@@ -273,11 +325,7 @@ export function LandingPage({ onLogin, onNavigate }: Props) {
                 </div>
                 <div className="mt-1 text-sm font-medium" style={{ color: t.text }}>{stat.label}</div>
                 <div className="mt-0.5 text-xs" style={{ color: t.textMuted }}>{stat.sublabel}</div>
-                <div className="mt-4 flex h-8 items-end gap-1">
-                  {[...Array(12)].map((_, j) => (
-                    <div key={j} className="flex-1 rounded-t transition-colors duration-300" style={{ height: `${20 + Math.random() * 80}%`, backgroundColor: j > 8 ? t.accent : dark ? "#2a2a3a" : "#d0ddd5" }} />
-                  ))}
-                </div>
+                  <MetricChart accent={t.accent} dark={dark} />
               </div>
             ))}
           </div>
@@ -333,13 +381,7 @@ export function LandingPage({ onLogin, onNavigate }: Props) {
                 </div>
                 <h3 className="mb-2 text-lg font-bold" style={{ color: t.text }}>{item.title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: t.textMuted }}>{item.desc}</p>
-                <div className="mt-4 h-16 rounded-lg transition-colors duration-300" style={{ backgroundColor: dark ? "rgba(42,42,58,0.3)" : "rgba(0,200,100,0.05)" }}>
-                  <div className="flex h-full items-center justify-center gap-0.5">
-                    {[...Array(20)].map((_, j) => (
-                      <div key={j} className="w-0.5 rounded-full" style={{ height: `${10 + Math.sin(j * 0.5 + i) * 20 + Math.random() * 10}px`, backgroundColor: dark ? `rgba(0,255,136,${0.3 + Math.random() * 0.4})` : `rgba(0,180,100,${0.2 + Math.random() * 0.3})` }} />
-                    ))}
-                  </div>
-                </div>
+                <StepWave index={i} dark={dark} />
               </div>
             ))}
           </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Users, Eye, EyeOff, ArrowLeft } from "lucide-react"
 
 interface SignUpPageProps {
@@ -14,6 +14,15 @@ export function SignUpPage({ onSignUp, onBack, onSwitchToLogin }: SignUpPageProp
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  const [bars, setBars] = useState<{h: string, o: number, d: string}[]>([])
+
+  useEffect(() => {
+    setBars([...Array(24)].map((_, i) => ({
+      h: `${20 + Math.sin(i * 0.5) * 30 + Math.random() * 20}px`,
+      o: 0.3 + Math.random() * 0.7,
+      d: `${i * 0.05}s`
+    })))
+  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -56,15 +65,15 @@ export function SignUpPage({ onSignUp, onBack, onSwitchToLogin }: SignUpPageProp
                 
 
                 <div className="flex items-center justify-center gap-1 h-20 py-4">
-                  {[...Array(24)].map((_, i) => (
+                  {(bars.length ? bars : [...Array(24)].map((_, i) => ({ h: `${20 + Math.sin(i * 0.5) * 30 + 10}px`, o: 0.6, d: `${i * 0.05}s` }))).map((b, i) => (
                     <div 
                       key={i} 
                       className="w-1.5 rounded-full animate-pulse"
                       style={{ 
-                        height: `${20 + Math.sin(i * 0.5) * 30 + Math.random() * 20}px`, 
+                        height: b.h, 
                         backgroundColor: "#00ff88",
-                        opacity: 0.3 + Math.random() * 0.7,
-                        animationDelay: `${i * 0.05}s`
+                        opacity: b.o,
+                        animationDelay: b.d
                       }} 
                     />
                   ))}

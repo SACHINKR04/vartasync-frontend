@@ -125,10 +125,19 @@ function Gauge({ v }: { v: number }) {
 }
 
 function Wave() {
+  const [bars, setBars] = useState<{h: string, a: string, o: number}[]>([])
+  useEffect(() => {
+    setBars([...Array(12)].map(() => ({
+      h: `${Math.random() * 16 + 8}px`,
+      a: `pulse ${0.5 + Math.random() * 0.5}s ease-in-out infinite`,
+      o: 0.5 + Math.random() * 0.5
+    })))
+  }, [])
+
   return (
     <div className="flex items-center gap-1">
-      {[...Array(12)].map((_, i) => (
-        <div key={i} className="w-1 rounded-full bg-[#00ff88]" style={{ height: `${Math.random() * 16 + 8}px`, animation: `pulse ${0.5 + Math.random() * 0.5}s ease-in-out infinite`, opacity: 0.5 + Math.random() * 0.5 }} />
+      {(bars.length ? bars : [...Array(12)].map(() => ({ h: "16px", a: "pulse 0.75s ease-in-out infinite", o: 0.75 }))).map((b, i) => (
+        <div key={i} className="w-1 rounded-full bg-[#00ff88]" style={{ height: b.h, animation: b.a, opacity: b.o }} />
       ))}
     </div>
   )
@@ -205,10 +214,19 @@ function IndiaMap() {
 }
 
 function DashWave() {
+  const [bars, setBars] = useState<{h: string, o: number, a: string}[]>([])
+  useEffect(() => {
+    setBars([...Array(20)].map(() => ({
+      h: `${2 + Math.random() * 12}px`,
+      o: 0.4 + Math.random() * 0.6,
+      a: `pulse ${0.3 + Math.random() * 0.4}s ease-in-out infinite`
+    })))
+  }, [])
+
   return (
     <div className="flex h-4 items-center gap-px">
-      {[...Array(20)].map((_, i) => (
-        <div key={i} className="w-0.5 rounded-full bg-[#00ff88]" style={{ height: `${2 + Math.random() * 12}px`, opacity: 0.4 + Math.random() * 0.6, animation: `pulse ${0.3 + Math.random() * 0.4}s ease-in-out infinite` }} />
+      {(bars.length ? bars : [...Array(20)].map(() => ({ h: "8px", o: 0.7, a: "pulse 0.5s ease-in-out infinite" }))).map((b, i) => (
+        <div key={i} className="w-0.5 rounded-full bg-[#00ff88]" style={{ height: b.h, opacity: b.o, animation: b.a }} />
       ))}
     </div>
   )
@@ -560,10 +578,39 @@ function DashView({ setVw, leads }: { setVw: (v: V) => void, leads: Lead[] }) {
 }
 
 function MiniWave({ active = true }: { active?: boolean }) {
+  const [bars, setBars] = useState<{h: string, a: string}[]>([])
+  useEffect(() => {
+    setBars([...Array(8)].map(() => ({
+      h: active ? `${4 + Math.random() * 12}px` : "4px",
+      a: active ? `pulse ${0.3 + Math.random() * 0.4}s ease-in-out infinite` : "none"
+    })))
+  }, [active])
+
+  const displayBars = bars.length ? bars : [...Array(8)].map(() => ({ h: active ? "10px" : "4px", a: active ? "pulse 0.5s ease-in-out infinite" : "none" }))
+
   return (
     <div className="flex h-4 items-center gap-0.5">
-      {[...Array(8)].map((_, i) => (
-        <div key={i} className={`w-0.5 rounded-full ${active ? "bg-[#00ff88]" : "bg-[#3a3a4a]"}`} style={{ height: active ? `${4 + Math.random() * 12}px` : "4px", animation: active ? `pulse ${0.3 + Math.random() * 0.4}s ease-in-out infinite` : "none" }} />
+      {displayBars.map((b, i) => (
+        <div key={i} className={`w-0.5 rounded-full ${active ? "bg-[#00ff88]" : "bg-[#3a3a4a]"}`} style={{ height: b.h, animation: b.a }} />
+      ))}
+    </div>
+  )
+}
+
+function LiveWave() {
+  const [bars, setBars] = useState<{h: string, o: number, a: string}[]>([])
+  useEffect(() => {
+    setBars([...Array(40)].map(() => ({
+      h: `${2 + Math.random() * 20}px`,
+      o: 0.3 + Math.random() * 0.7,
+      a: `pulse ${0.2 + Math.random() * 0.3}s ease-in-out infinite`
+    })))
+  }, [])
+  const displayBars = bars.length ? bars : [...Array(40)].map(() => ({ h: "12px", o: 0.6, a: "pulse 0.35s ease-in-out infinite" }))
+  return (
+    <div className="flex h-6 items-center justify-center gap-0.5">
+      {displayBars.map((b, i) => (
+        <div key={i} className="w-1 rounded-full bg-[#00ff88]" style={{ height: b.h, opacity: b.o, animation: b.a }} />
       ))}
     </div>
   )
@@ -652,7 +699,7 @@ function LiveView({ leads, setLeads }: { leads: Lead[], setLeads: React.Dispatch
   const [aL, setAL] = useState<number | null>(leads.length > 0 ? leads[0].id : null)
   const [sec, setSec] = useState(83)
   
-  // Add Lead Modal State
+  
   const [showAddModal, setShowAddModal] = useState(false)
   const [newLead, setNewLead] = useState({
     n: "",
@@ -703,7 +750,7 @@ function LiveView({ leads, setLeads }: { leads: Lead[], setLeads: React.Dispatch
 
   return (
     <div className="relative grid h-[calc(100vh-10rem)] grid-cols-[300px_1fr_340px] gap-5">
-      {/* ADD LEAD MODAL */}
+      
       {showAddModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0a0a0f]/80 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-[400px] rounded-2xl border border-[#2a2a3a]/80 bg-[#12121a]/95 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl animate-in zoom-in-95 duration-200">
@@ -857,7 +904,7 @@ function LiveView({ leads, setLeads }: { leads: Lead[], setLeads: React.Dispatch
                     </div>
                   </div>
                   
-                  {/* AI Lead Insight Panel (Expands when selected) */}
+                  
                   {aL === l.id && (
                     <div className="mt-4 overflow-hidden rounded-xl border border-[#2a2a3a]/80 bg-[#12121a]/80 p-4 shadow-[0_4px_20px_rgba(0,0,0,0.2)] backdrop-blur-md transition-all duration-500 animate-in fade-in slide-in-from-top-2">
                       <div className="mb-3 flex items-center justify-between border-b border-[#2a2a3a]/50 pb-2">
@@ -968,11 +1015,7 @@ function LiveView({ leads, setLeads }: { leads: Lead[], setLeads: React.Dispatch
               <span className="text-sm">Listening...</span>
             </div>
             <div className="flex-1">
-              <div className="flex h-6 items-center justify-center gap-0.5">
-                {[...Array(40)].map((_, i) => (
-                  <div key={i} className="w-1 rounded-full bg-[#00ff88]" style={{ height: `${2 + Math.random() * 20}px`, opacity: 0.3 + Math.random() * 0.7, animation: `pulse ${0.2 + Math.random() * 0.3}s ease-in-out infinite` }} />
-                ))}
-              </div>
+              <LiveWave />
             </div>
             <button className="flex h-12 w-12 items-center justify-center rounded-full bg-[#00ff88] shadow-[0_0_20px_rgba(0,255,136,0.4)]">
               <Mic className="h-6 w-6 text-[#0a0a0f]" />
