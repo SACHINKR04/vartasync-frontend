@@ -6,8 +6,11 @@ import { VartaSyncDashboard } from "@/components/vartasync-dashboard"
 import { AuthModal } from "@/components/auth-modal"
 import { LoginPage } from "@/components/login-page"
 import { SignUpPage } from "@/components/signup-page"
+import { PricingPage } from "@/components/pricing-page"
+import { ResourcesPage } from "@/components/resources-page"
+import { ContactPage } from "@/components/contact-page"
 
-type View = "landing" | "login" | "signup" | "dashboard"
+type View = "landing" | "login" | "signup" | "dashboard" | "pricing" | "resources" | "contact"
 
 export default function Page() {
   const [view, setView] = useState<View>("landing")
@@ -47,6 +50,10 @@ export default function Page() {
     setView("landing")
   }
 
+  const handleNavigate = (page: string) => {
+    setView(page as View)
+  }
+
   if (view === "dashboard") {
     return <VartaSyncDashboard onLogout={handleLogout} />
   }
@@ -71,9 +78,21 @@ export default function Page() {
     )
   }
 
+  if (view === "pricing") {
+    return <PricingPage onBack={handleBackToLanding} onLogin={handleGetStarted} onNavigate={handleNavigate} />
+  }
+
+  if (view === "resources") {
+    return <ResourcesPage onBack={handleBackToLanding} onLogin={handleGetStarted} onNavigate={handleNavigate} />
+  }
+
+  if (view === "contact") {
+    return <ContactPage onBack={handleBackToLanding} onLogin={handleGetStarted} onNavigate={handleNavigate} />
+  }
+
   return (
     <>
-      <LandingPage onLogin={handleGetStarted} />
+      <LandingPage onLogin={handleGetStarted} onNavigate={handleNavigate} />
       <AuthModal 
         isOpen={showAuthModal}
         onClose={handleCloseModal}

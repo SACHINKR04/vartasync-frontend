@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Users, Mic, BarChart3, Zap, Shield, Globe, ArrowRight, Phone, ChevronRight, Play, CheckCircle, Sun, Moon } from "lucide-react"
+import { Users, Mic, BarChart3, Zap, Shield, Globe, ArrowRight, Phone, ChevronRight, CheckCircle, Sun, Moon } from "lucide-react"
 
 interface Props {
   onLogin: () => void
+  onNavigate?: (page: string) => void
 }
 
-export function LandingPage({ onLogin }: Props) {
+export function LandingPage({ onLogin, onNavigate }: Props) {
   const [hoverCta, setHoverCta] = useState(false)
   const [dark, setDark] = useState(false)
 
@@ -51,9 +52,9 @@ export function LandingPage({ onLogin }: Props) {
           </div>
           <div className="hidden items-center gap-8 md:flex">
             <a href="#features" className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Features</a>
-            <a href="#pricing" className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Pricing</a>
-            <a href="#resources" className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Resources</a>
-            <a href="#contact" className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Contact Sales</a>
+            <button onClick={() => onNavigate?.("pricing")} className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Pricing</button>
+            <button onClick={() => onNavigate?.("resources")} className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Resources</button>
+            <button onClick={() => onNavigate?.("contact")} className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Contact Sales</button>
           </div>
           <div className="flex items-center gap-4">
             <button
@@ -63,9 +64,6 @@ export function LandingPage({ onLogin }: Props) {
             >
               {dark ? <Sun className="h-5 w-5" style={{ color: t.accent }} /> : <Moon className="h-5 w-5" style={{ color: t.textMuted }} />}
             </button>
-            <div className="h-9 w-9 overflow-hidden rounded-full border-2" style={{ borderColor: t.accent }}>
-              <div className="h-full w-full" style={{ backgroundColor: t.accentBg }} />
-            </div>
             <button
               onClick={onLogin}
               className="rounded-xl px-6 py-2.5 font-semibold transition-all duration-300"
@@ -105,10 +103,6 @@ export function LandingPage({ onLogin }: Props) {
                 >
                   Enter Terminal
                   <ArrowRight className={`h-5 w-5 transition-transform ${hoverCta ? "translate-x-1" : ""}`} />
-                </button>
-                <button className="flex items-center gap-3 rounded-xl border px-8 py-4 text-lg font-medium transition-all duration-300" style={{ borderColor: t.border, backgroundColor: t.bgCard, color: t.text }}>
-                  <Play className="h-5 w-5" />
-                  Watch Demo
                 </button>
               </div>
 
@@ -353,9 +347,6 @@ export function LandingPage({ onLogin }: Props) {
                 Experience the future of sales intelligence and conversion, powered by real-time voice orchestration and AI-powered insights.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4">
-                <button className="rounded-xl border-2 px-8 py-3 font-semibold transition-all duration-300" style={{ borderColor: t.accent, backgroundColor: "transparent", color: t.accent }}>
-                  Request Demo
-                </button>
                 <button onClick={onLogin} className="group inline-flex items-center gap-3 rounded-xl px-8 py-3 font-semibold transition-all duration-300" style={{ backgroundColor: t.accent, color: "#0a0a0f", boxShadow: t.accentGlow }}>
                   Access Terminal
                   <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
