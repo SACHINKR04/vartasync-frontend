@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useTheme } from "next-themes"
 import { Users, Mic, BarChart3, Zap, Shield, Globe, ArrowRight, Phone, ChevronRight, CheckCircle, Sun, Moon } from "lucide-react"
 
 interface Props {
@@ -10,7 +11,14 @@ interface Props {
 
 export function LandingPage({ onLogin, onNavigate }: Props) {
   const [hoverCta, setHoverCta] = useState(false)
-  const [dark, setDark] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const dark = mounted ? theme === "dark" : true
 
   const t = {
     bg: dark ? "#0a0a0f" : "#f8faf9",
@@ -58,7 +66,7 @@ export function LandingPage({ onLogin, onNavigate }: Props) {
           </div>
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setDark(!dark)}
+              onClick={() => setTheme(dark ? "light" : "dark")}
               className="flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-300 hover:scale-105"
               style={{ borderColor: t.border, backgroundColor: t.bgCard }}
             >

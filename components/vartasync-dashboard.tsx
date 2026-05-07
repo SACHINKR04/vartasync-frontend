@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { LayoutDashboard, Radio, Users, TrendingUp, AlertTriangle, GitBranch, Phone, Check, AlertCircle, Flame, Snowflake, Info, LogOut, MessageSquare, Bot, ChevronDown, Calendar, Filter, Mic, Paperclip, Smile, Plus, PhoneOff, MessageCircle, Clock, UserPlus, MoreHorizontal, Volume2, CheckCircle2, Bell } from "lucide-react"
+import { useState, useEffect, useRef } from "react"
+import { LayoutDashboard, Radio, Users, TrendingUp, AlertTriangle, GitBranch, Phone, Check, AlertCircle, Flame, Snowflake, Info, LogOut, MessageSquare, Bot, ChevronDown, Calendar, Filter, Mic, Paperclip, Smile, Plus, PhoneOff, MessageCircle, Clock, UserPlus, MoreHorizontal, Volume2, CheckCircle2, Bell, X, User, BarChart3 } from "lucide-react"
 
 interface DashboardProps {
   onLogout?: () => void
@@ -9,21 +9,70 @@ interface DashboardProps {
 
 type V = "dash" | "live"
 type F = "all" | "hot" | "warm" | "cold"
+type Lead = {
+  id: number
+  n: string
+  s: number
+  t: "hot" | "warm" | "cold"
+  lang: string
+  co: string
+  dur: string
+  reason: string
+  avatar: string
+  signals: string[]
+  rec: string
+  msgs: { r: "ai" | "user"; t: string; time: string }[]
+}
 
-const leads = [
-  { id: 1, n: "Arjun Mehta", s: 87, t: "hot", lang: "Hinglish", co: "TechCorp", dur: "02:46", reason: "Strong buying signals, requested pricing tiers.", avatar: "AM" },
-  { id: 2, n: "Priya Sharma", s: 72, t: "warm", lang: "Hinglish", co: "FinServe", dur: "02:15", reason: "High engagement, asked about enterprise features.", avatar: "PS" },
-  { id: 3, n: "Vikram Singh", s: 58, t: "warm", lang: "English", co: "RetailMax", dur: "01:34", reason: "Interested but raised timing concerns.", avatar: "VS" },
-  { id: 4, n: "Neha Gupta", s: 45, t: "cold", lang: "Hinglish", co: "CloudNet", dur: "01:02", reason: "High engagement time, but raised budget objections.", avatar: "NG" },
-  { id: 5, n: "Mohit Bansal", s: 32, t: "cold", lang: "English", co: "EduLearn", dur: "00:58", reason: "Explicitly stated no current need, short responses.", avatar: "MB" },
-]
-
-const msgs = [
-  { r: "ai", t: "Integration?... (etc.) There's a questions integration is : no contact... whichs how are abour yisponiar and fanonracting why: you can call about meatament.", time: "10:32 AM" },
-  { r: "user", t: "Yes, go ahead. What do you offer?", time: "10:32 AM" },
-  { r: "ai", t: "We provide intelligent voice agents that handle customer calls 24/7. Our clients see 40% cost reduction on average.", time: "10:33 AM" },
-  { r: "user", t: "What are your pricing tiers?", time: "10:33 AM" },
-  { r: "ai", t: "We have three tiers: Starter at $299/month for up to 1000 calls, Pro at $799 for 5000 calls, and Enterprise with custom pricing.", time: "10:34 AM" },
+const initialLeads: Lead[] = [
+  { id: 6, n: "Sachin", s: 92, t: "hot", lang: "English", co: "TechStartup", dur: "05:12", reason: "Very high intent, wants API access immediately.", avatar: "S", signals: ["API access requested", "High budget", "Immediate timeline"], rec: "Close the deal. Provide API keys.",
+    msgs: [
+      { r: "ai", t: "Hello Sachin, this is Sarvam. You reached out regarding our enterprise API access.", time: "02:10 PM" },
+      { r: "user", t: "Yes, we need to integrate your voice agents into our CRM today. What's the cost?", time: "02:11 PM" },
+      { r: "ai", t: "Our enterprise API package starts at ₹7,500/month for up to 10,000 requests.", time: "02:12 PM" },
+      { r: "user", t: "That's perfect. Can you send the payment link?", time: "02:13 PM" }
+    ]
+  },
+  { id: 1, n: "Arjun Mehta", s: 87, t: "hot", lang: "Hinglish", co: "TechCorp", dur: "02:46", reason: "Strong buying signals, requested pricing tiers.", avatar: "AM", signals: ["Asked pricing questions", "Positive response sentiment", "Long interaction duration", "Requested product details", "High voice engagement"], rec: "High conversion probability. Human takeover recommended.",
+    msgs: [
+      { r: "ai", t: "Namaste Arjun! Sarvam here. Aapne enterprise AI solutions ki pricing request ki thi.", time: "10:32 AM" },
+      { r: "user", t: "Haan, hume 50 agents ke liye bulk license chahiye. Cost kya hogi?", time: "10:32 AM" },
+      { r: "ai", t: "50 agents ke liye humara Enterprise plan ₹24,999/month hai, jisme unlimited minutes aur custom integrations shamil hain.", time: "10:33 AM" },
+      { r: "user", t: "Sounds good. Kya hum agle hafte ek pilot start kar sakte hain?", time: "10:34 AM" }
+    ]
+  },
+  { id: 2, n: "Priya Sharma", s: 72, t: "warm", lang: "Hinglish", co: "FinServe", dur: "02:15", reason: "High engagement, asked about enterprise features.", avatar: "PS", signals: ["Interested but hesitant", "Asked general questions", "Medium engagement", "Comparing competitors"], rec: "Nurture required. Provide competitor comparison docs.",
+    msgs: [
+      { r: "ai", t: "Hello Priya, Sarvam calling regarding aapki ₹5 Lakhs ki personal loan inquiry.", time: "10:15 AM" },
+      { r: "user", t: "Hi, yes. Interest rate kya chal raha hai abhi?", time: "10:15 AM" },
+      { r: "ai", t: "Aapke excellent credit score ke basis pe, hum aapko 10.5% p.a. ka special rate offer kar sakte hain, zero processing fees ke sath.", time: "10:16 AM" },
+      { r: "user", t: "Okay, mujhe apna current bank check karne dijiye, phir main batati hoon.", time: "10:17 AM" }
+    ]
+  },
+  { id: 3, n: "Vikram Singh", s: 58, t: "warm", lang: "English", co: "RetailMax", dur: "01:34", reason: "Interested but raised timing concerns.", avatar: "VS", signals: ["Budget approved", "Timing objection raised", "Needs follow-up"], rec: "Schedule follow-up call for next quarter.",
+    msgs: [
+      { r: "ai", t: "Hi Vikram, Sarvam here. Are you still interested in the commercial office space in Cyber City?", time: "01:30 PM" },
+      { r: "user", t: "Yes, but rent thoda high lag raha hai. Is it negotiable?", time: "01:31 PM" },
+      { r: "ai", t: "The asking rent is ₹1.2L per month. Agar aap 3-year lease sign karte hain, we can finalize it at ₹1.05L.", time: "01:32 PM" },
+      { r: "user", t: "Let me discuss this with my partners aur main aapko call back karta hoon.", time: "01:33 PM" }
+    ]
+  },
+  { id: 4, n: "Neha Gupta", s: 45, t: "cold", lang: "Hinglish", co: "CloudNet", dur: "01:02", reason: "High engagement time, but raised budget objections.", avatar: "NG", signals: ["Low engagement", "Short responses", "No pricing interest"], rec: "Drop to automated email nurturing sequence.",
+    msgs: [
+      { r: "ai", t: "Namaste Neha ji, main Sarvam baat kar raha hoon health insurance desk se. Kya aapke paas 2 minute hain?", time: "11:00 AM" },
+      { r: "user", t: "Main abhi busy hoon, aur mere paas pehle se corporate insurance hai.", time: "11:01 AM" },
+      { r: "ai", t: "Main samajh sakta hoon. Ek ₹10 Lakhs ka top-up cover sirf ₹450/month mein milta hai. Kya main details email kar doon?", time: "11:01 AM" },
+      { r: "user", t: "Nahi, abhi rehne dijiye.", time: "11:02 AM" }
+    ]
+  },
+  { id: 5, n: "Mohit Bansal", s: 32, t: "cold", lang: "English", co: "EduLearn", dur: "00:58", reason: "Explicitly stated no current need, short responses.", avatar: "MB", signals: ["Negative sentiment", "Conversation dropped early", "Explicit rejection"], rec: "Remove from active pipeline.",
+    msgs: [
+      { r: "ai", t: "Namaskara Mohit, this is Sarvam. You downloaded our brochure for the Data Science Masterclass.", time: "04:45 PM" },
+      { r: "user", t: "Houdhu, but fees thumba jaasti ide (it's too expensive).", time: "04:46 PM" },
+      { r: "ai", t: "We currently have a scholarship offering the entire course for ₹15,000 instead of ₹40,000. Idhu okay na?", time: "04:46 PM" },
+      { r: "user", t: "Illa, I am not looking for any courses right now. Beda.", time: "04:47 PM" }
+    ]
+  },
 ]
 
 const objs = [
@@ -136,18 +185,18 @@ function IndiaMap() {
     { n: "Others", v: 1256, c: "#3d8a4d" },
   ]
   return (
-    <div className="flex gap-8 items-center">
-      <div className="relative flex-shrink-0">
-        <img src="/india-map.png" alt="India Map" className="h-56 w-auto object-contain" style={{ filter: "drop-shadow(0 0 8px rgba(0,255,136,0.1))" }} />
+    <div className="flex flex-col sm:flex-row gap-6 md:gap-8 items-center w-full">
+      <div className="relative w-full sm:w-1/2 flex justify-center flex-shrink-0">
+        <img src="/india-map.png" alt="India Map" className="h-48 sm:h-56 w-auto object-contain" style={{ filter: "drop-shadow(0 0 8px rgba(0,255,136,0.1))" }} />
       </div>
-      <div className="flex-1 space-y-3">
+      <div className="flex-1 w-full space-y-3 min-w-0">
         {states.map((s) => (
-          <div key={s.n} className="flex items-center justify-between text-sm">
-            <div className="flex items-center gap-3">
-              <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.c }} />
-              <span className="text-[#e5e5e5]">{s.n}</span>
+          <div key={s.n} className="flex items-center justify-between text-sm w-full">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: s.c }} />
+              <span className="text-[#e5e5e5] truncate">{s.n}</span>
             </div>
-            <span className="font-medium text-[#e5e5e5] tabular-nums">{s.v.toLocaleString()}</span>
+            <span className="font-medium text-[#e5e5e5] tabular-nums flex-shrink-0 ml-3">{s.v.toLocaleString()}</span>
           </div>
         ))}
       </div>
@@ -165,7 +214,7 @@ function DashWave() {
   )
 }
 
-function DashView({ setVw }: { setVw: (v: V) => void }) {
+function DashView({ setVw, leads }: { setVw: (v: V) => void, leads: Lead[] }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-4 gap-4">
@@ -598,10 +647,19 @@ function SentimentChart() {
   )
 }
 
-function LiveView() {
+function LiveView({ leads, setLeads }: { leads: Lead[], setLeads: React.Dispatch<React.SetStateAction<Lead[]>> }) {
   const [flt, setFlt] = useState<F>("all")
-  const [aL, setAL] = useState(1)
+  const [aL, setAL] = useState<number | null>(leads.length > 0 ? leads[0].id : null)
   const [sec, setSec] = useState(83)
+  
+  // Add Lead Modal State
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [newLead, setNewLead] = useState({
+    n: "",
+    lang: "English",
+    t: "warm" as "hot" | "warm" | "cold",
+    phone: ""
+  })
 
   useEffect(() => {
     const t = setInterval(() => setSec((s) => s + 1), 1000)
@@ -610,11 +668,123 @@ function LiveView() {
 
   const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
   const fl = leads.filter((l) => flt === "all" || l.t === flt)
-  const al = leads.find((l) => l.id === aL)
+  const al = aL !== null ? leads.find((l) => l.id === aL) : null
   const counts = { all: leads.length, hot: leads.filter(l => l.t === "hot").length, warm: leads.filter(l => l.t === "warm").length, cold: leads.filter(l => l.t === "cold").length }
 
+  const handleAddLead = () => {
+    if (!newLead.n) return
+    const id = Date.now()
+    const l: Lead = {
+      id,
+      n: newLead.n,
+      s: newLead.t === "hot" ? 85 : newLead.t === "warm" ? 60 : 35,
+      t: newLead.t,
+      lang: newLead.lang,
+      co: "New Target",
+      dur: "00:00",
+      reason: "Newly added manual lead.",
+      avatar: newLead.n.substring(0, 2).toUpperCase(),
+      signals: ["Manual Entry", "Pending AI Analysis"],
+      rec: "Initiate contact to gather signals.",
+      msgs: [
+        { r: "ai", t: `Hello ${newLead.n.split(" ")[0]}, this is Sarvam. How can I help you today?`, time: "00:00" },
+      ]
+    }
+    setLeads([l, ...leads])
+    setShowAddModal(false)
+    setNewLead({ n: "", lang: "English", t: "warm", phone: "" })
+  }
+
+  const handleDelete = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation()
+    setLeads(leads.filter(l => l.id !== id))
+    if (aL === id) setAL(null)
+  }
+
   return (
-    <div className="grid h-[calc(100vh-10rem)] grid-cols-[300px_1fr_340px] gap-5">
+    <div className="relative grid h-[calc(100vh-10rem)] grid-cols-[300px_1fr_340px] gap-5">
+      {/* ADD LEAD MODAL */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0a0a0f]/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-[400px] rounded-2xl border border-[#2a2a3a]/80 bg-[#12121a]/95 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl animate-in zoom-in-95 duration-200">
+            <h3 className="mb-6 flex items-center gap-2 text-lg font-bold text-[#e5e5e5]">
+              <UserPlus className="h-5 w-5 text-[#00ff88]" />
+              Add New Lead
+            </h3>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#6b6b7b]">Full Name</label>
+                <input 
+                  value={newLead.n}
+                  onChange={(e) => setNewLead({...newLead, n: e.target.value})}
+                  type="text" 
+                  placeholder="e.g. Rahul Sharma" 
+                  className="w-full rounded-xl border border-[#2a2a3a] bg-[#1a1a24]/50 px-4 py-2.5 text-sm text-[#e5e5e5] placeholder-[#4a4a5a] outline-none transition-colors focus:border-[#00ff88]/50 focus:bg-[#1a1a24]"
+                />
+              </div>
+              
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#6b6b7b]">Phone Number</label>
+                <input 
+                  value={newLead.phone}
+                  onChange={(e) => setNewLead({...newLead, phone: e.target.value})}
+                  type="tel" 
+                  placeholder="+91 98765 43210" 
+                  className="w-full rounded-xl border border-[#2a2a3a] bg-[#1a1a24]/50 px-4 py-2.5 text-sm text-[#e5e5e5] placeholder-[#4a4a5a] outline-none transition-colors focus:border-[#00ff88]/50 focus:bg-[#1a1a24]"
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-[#6b6b7b]">Language</label>
+                  <select 
+                    value={newLead.lang}
+                    onChange={(e) => setNewLead({...newLead, lang: e.target.value})}
+                    className="w-full rounded-xl border border-[#2a2a3a] bg-[#1a1a24]/50 px-3 py-2.5 text-sm text-[#e5e5e5] outline-none transition-colors focus:border-[#00ff88]/50 focus:bg-[#1a1a24]"
+                  >
+                    <option value="English">English</option>
+                    <option value="Hinglish">Hinglish</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Tamil">Tamil</option>
+                    <option value="Telugu">Telugu</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-[#6b6b7b]">Temperature</label>
+                  <select 
+                    value={newLead.t}
+                    onChange={(e) => setNewLead({...newLead, t: e.target.value as any})}
+                    className="w-full rounded-xl border border-[#2a2a3a] bg-[#1a1a24]/50 px-3 py-2.5 text-sm text-[#e5e5e5] outline-none transition-colors focus:border-[#00ff88]/50 focus:bg-[#1a1a24]"
+                  >
+                    <option value="hot">Hot</option>
+                    <option value="warm">Warm</option>
+                    <option value="cold">Cold</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div className="mt-8 flex items-center justify-end gap-3">
+              <button 
+                onClick={() => setShowAddModal(false)}
+                className="rounded-xl border border-[#2a2a3a] bg-transparent px-5 py-2.5 text-sm font-medium text-[#6b6b7b] transition-colors hover:border-[#3a3a4a] hover:text-[#e5e5e5]"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleAddLead}
+                disabled={!newLead.n}
+                className="rounded-xl bg-[#00ff88] px-5 py-2.5 text-sm font-semibold text-[#0a0a0f] shadow-[0_0_15px_rgba(0,255,136,0.3)] transition-all hover:bg-[#00cc6a] hover:shadow-[0_0_20px_rgba(0,255,136,0.5)] disabled:opacity-50 disabled:shadow-none"
+              >
+                Add Lead
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col rounded-xl border border-[#2a2a3a]/60 bg-gradient-to-br from-[#12121a]/95 to-[#0d0d14]/95 backdrop-blur-xl">
         <div className="border-b border-[#2a2a3a]/50 p-4">
           <div className="mb-3 flex items-center justify-between">
@@ -624,7 +794,13 @@ function LiveView() {
                 <Info className="h-2.5 w-2.5 text-[#6b6b7b]" />
               </div>
             </div>
-            <Filter className="h-4 w-4 text-[#6b6b7b]" />
+            <div className="flex items-center gap-2">
+              <button onClick={() => setShowAddModal(true)} className="group flex h-7 items-center justify-center gap-1.5 rounded-lg border border-[#00ff88]/30 bg-[#00ff88]/10 px-2.5 text-xs font-medium text-[#00ff88] transition-all hover:bg-[#00ff88]/20 hover:shadow-[0_0_12px_rgba(0,255,136,0.2)]">
+                <Plus className="h-3.5 w-3.5 transition-transform group-hover:scale-110" />
+                Add Lead
+              </button>
+              <Filter className="h-4 w-4 text-[#6b6b7b] cursor-pointer hover:text-[#e5e5e5]" />
+            </div>
           </div>
           <div className="flex gap-1.5">
             {(["all", "hot", "warm", "cold"] as F[]).map((f) => (
@@ -639,7 +815,7 @@ function LiveView() {
         </div>
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
           {fl.map((l) => (
-            <button key={l.id} onClick={() => setAL(l.id)} className={`w-full rounded-xl border p-3 text-left transition-all ${aL === l.id ? "border-[#00ff88]/60 bg-[#00ff88]/5 shadow-[0_0_15px_rgba(0,255,136,0.1)]" : "border-[#2a2a3a]/50 bg-[#1a1a24]/30 hover:border-[#3a3a4a]"}`}>
+            <div role="button" tabIndex={0} key={l.id} onClick={() => setAL(l.id)} className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all ${aL === l.id ? "border-[#00ff88]/60 bg-[#00ff88]/5 shadow-[0_0_15px_rgba(0,255,136,0.1)]" : "border-[#2a2a3a]/50 bg-[#1a1a24]/30 hover:border-[#3a3a4a]"}`}>
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2a2a3a] to-[#1a1a24]">
                   <span className="text-xs font-semibold text-[#e5e5e5]">{l.avatar}</span>
@@ -647,7 +823,16 @@ function LiveView() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-[#e5e5e5]">{l.n}</span>
-                    <span className={`text-lg font-bold ${l.s >= 70 ? "text-[#00ff88]" : l.s >= 40 ? "text-[#ffaa00]" : "text-[#6b6b7b]"}`}>{l.s}%</span>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-lg font-bold ${l.s >= 70 ? "text-[#00ff88]" : l.s >= 40 ? "text-[#ffaa00]" : "text-[#6b6b7b]"}`}>{l.s}%</span>
+                      <button 
+                        onClick={(e) => handleDelete(e, l.id)}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-transparent text-[#4a4a5a] transition-all hover:border-[#ff4444]/30 hover:bg-[#ff4444]/10 hover:text-[#ff4444] hover:shadow-[0_0_10px_rgba(255,68,68,0.2)]"
+                        title="Delete Lead"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-[#6b6b7b]">
                     <span>{l.co}</span>
@@ -671,9 +856,45 @@ function LiveView() {
                       <span className="text-xs text-[#6b6b7b]">{l.dur}</span>
                     </div>
                   </div>
+                  
+                  {/* AI Lead Insight Panel (Expands when selected) */}
+                  {aL === l.id && (
+                    <div className="mt-4 overflow-hidden rounded-xl border border-[#2a2a3a]/80 bg-[#12121a]/80 p-4 shadow-[0_4px_20px_rgba(0,0,0,0.2)] backdrop-blur-md transition-all duration-500 animate-in fade-in slide-in-from-top-2">
+                      <div className="mb-3 flex items-center justify-between border-b border-[#2a2a3a]/50 pb-2">
+                        <div className="flex items-center gap-2">
+                          <Bot className="h-4 w-4 text-[#00ff88]" />
+                          <span className="text-xs font-bold uppercase tracking-wider text-[#e5e5e5]">AI Lead Insight</span>
+                        </div>
+                        <span className="rounded bg-[#2a2a3a]/50 px-2 py-0.5 text-[10px] font-medium text-[#6b6b7b]">
+                          Confidence: <span className={l.t === "hot" ? "text-[#00ff88]" : l.t === "warm" ? "text-[#ffaa00]" : "text-[#6b9fff]"}>{l.s}%</span>
+                        </span>
+                      </div>
+                      
+                      <div className="mb-4">
+                        <span className="mb-2 block text-[10px] uppercase tracking-wider text-[#6b6b7b]">Detected Signals</span>
+                        <div className="grid gap-1.5">
+                          {l.signals.map((sig, i) => (
+                            <div key={i} className="flex items-start gap-2 text-xs text-[#e5e5e5]">
+                              <CheckCircle2 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${l.t === "hot" ? "text-[#00ff88]" : l.t === "warm" ? "text-[#ffaa00]" : "text-[#6b9fff]"}`} />
+                              <span>{sig}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div className={`rounded-lg border p-3 ${l.t === "hot" ? "border-[#00ff88]/30 bg-[#00ff88]/10" : l.t === "warm" ? "border-[#ffaa00]/30 bg-[#ffaa00]/10" : "border-[#6b9fff]/30 bg-[#6b9fff]/10"}`}>
+                        <div className="mb-1 flex items-center gap-1.5">
+                          <AlertCircle className={`h-3.5 w-3.5 ${l.t === "hot" ? "text-[#00ff88]" : l.t === "warm" ? "text-[#ffaa00]" : "text-[#6b9fff]"}`} />
+                          <span className={`text-[10px] font-bold uppercase tracking-wider ${l.t === "hot" ? "text-[#00ff88]" : l.t === "warm" ? "text-[#ffaa00]" : "text-[#6b9fff]"}`}>AI Recommendation</span>
+                        </div>
+                        <p className="text-xs italic leading-relaxed text-[#e5e5e5]">&ldquo;{l.rec}&rdquo;</p>
+                      </div>
+                    </div>
+                  )}
+
                 </div>
               </div>
-            </button>
+            </div>
           ))}
         </div>
         <div className="border-t border-[#2a2a3a]/50 p-3">
@@ -722,14 +943,14 @@ function LiveView() {
           </div>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {msgs.map((m, i) => (
+          {(al?.msgs || []).map((m, i) => (
             <div key={i} className={`flex items-start gap-3 ${m.r === "ai" ? "" : "flex-row-reverse"}`}>
               <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full ${m.r === "ai" ? "bg-[#00ff88]/10" : "bg-[#2a2a3a]"}`}>
                 {m.r === "ai" ? <Bot className="h-4 w-4 text-[#00ff88]" /> : <span className="text-xs font-medium text-[#e5e5e5]">{al?.avatar}</span>}
               </div>
               <div className={`max-w-[75%] ${m.r === "ai" ? "" : "text-right"}`}>
                 <div className="mb-1 flex items-center gap-2 text-xs text-[#6b6b7b]">
-                  <span className={m.r === "ai" ? "text-[#00ff88]" : "text-[#e5e5e5]"}>{m.r === "ai" ? "AI Agent" : "Lead"}</span>
+                  <span className={m.r === "ai" ? "text-[#00ff88]" : "text-[#e5e5e5]"}>{m.r === "ai" ? "Sarvam" : `Lead — ${al?.n || "Unknown"}`}</span>
                   <span>{m.time}</span>
                 </div>
                 <div className={`rounded-2xl px-4 py-3 ${m.r === "ai" ? "rounded-tl-sm bg-gradient-to-br from-[#1e3a2f] to-[#0d2818] border border-[#00ff88]/20" : "rounded-tr-sm bg-[#2a2a3a]"}`}>
@@ -891,6 +1112,28 @@ function LiveView() {
 export function VartaSyncDashboard({ onLogout }: DashboardProps) {
   const [vw, setVw] = useState<V>("dash")
   const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
+  const [notifTab, setNotifTab] = useState("all")
+  const [leads, setLeads] = useState<Lead[]>(initialLeads)
+  const notifRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setShowNotifications(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
+
+  const notifs = [
+    { id: 1, type: "call", title: "New Call Received", desc: "Arjun Mehta from TechCorp has started a call.", time: "10:32 AM", unread: true, section: "Today", icon: <Phone className="h-4 w-4 text-[#00ff88]" />, bg: "bg-[#00ff88]/10" },
+    { id: 2, type: "intent", title: "High Intent Detected", desc: "Vikram Singh shows high buying intent for your product.", time: "10:28 AM", unread: true, section: "Today", icon: <Flame className="h-4 w-4 text-[#ff6b6b]" />, bg: "bg-[#ff6b6b]/10" },
+    { id: 3, type: "success", title: "Call Completed", desc: "Priya Sharma's call has been completed successfully.", time: "10:15 AM", unread: true, section: "Today", icon: <CheckCircle2 className="h-4 w-4 text-[#00ff88]" />, bg: "bg-[#00ff88]/10" },
+    { id: 4, type: "agent", title: "Agent Performance Alert", desc: "Arjun Mehta's performance is above 90% today.", time: "09:45 AM", unread: false, section: "Earlier", icon: <User className="h-4 w-4 text-[#00ff88]" />, bg: "bg-[#00ff88]/10" },
+    { id: 5, type: "system", title: "Daily Summary Ready", desc: "Your daily analytics summary is ready to view.", time: "09:30 AM", unread: false, section: "Earlier", icon: <BarChart3 className="h-4 w-4 text-[#00ff88]" />, bg: "bg-[#00ff88]/10" },
+  ]
 
   return (
     <div className="flex min-h-screen bg-[#0a0a0f]">
@@ -958,11 +1201,90 @@ export function VartaSyncDashboard({ onLogout }: DashboardProps) {
               <div className="h-2 w-2 animate-pulse rounded-full bg-[#00ff88]" />
               <span className="text-sm font-medium text-[#00ff88]">Live</span>
             </div>
-            <div className="relative">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#2a2a3a] bg-[#1a1a24] cursor-pointer hover:border-[#3a3a4a]">
-                <Bell className="h-4 w-4 text-[#6b6b7b]" />
-              </div>
-              <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#ff6b6b] text-[10px] font-bold text-white">3</div>
+            <div className="relative" ref={notifRef}>
+              <button 
+                onClick={() => setShowNotifications(!showNotifications)}
+                className={`flex h-10 w-10 items-center justify-center rounded-full border ${showNotifications ? 'border-[#00ff88]/50 bg-[#00ff88]/10 text-[#00ff88]' : 'border-[#2a2a3a] bg-[#1a1a24] text-[#6b6b7b]'} cursor-pointer hover:border-[#3a3a4a] transition-all`}
+              >
+                <Bell className="h-4 w-4" />
+              </button>
+              <div className="absolute -right-1 -top-1 flex h-5 w-5 pointer-events-none items-center justify-center rounded-full bg-[#ff6b6b] text-[10px] font-bold text-white">3</div>
+              
+              {showNotifications && (
+                <div className="absolute right-0 top-full mt-3 w-[360px] rounded-xl border border-[#2a2a3a]/80 bg-[#12121a]/95 backdrop-blur-xl p-0 shadow-[0_10px_40px_rgba(0,0,0,0.5)] z-50 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="flex items-center justify-between border-b border-[#2a2a3a]/50 p-4">
+                    <h3 className="font-semibold text-[#e5e5e5]">Notifications</h3>
+                    <div className="flex items-center gap-4">
+                      <button className="text-xs text-[#00ff88] hover:underline">Mark all as read</button>
+                      <button onClick={() => setShowNotifications(false)} className="text-[#6b6b7b] hover:text-[#e5e5e5] transition-colors">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-5 border-b border-[#2a2a3a]/50 px-4 pt-2">
+                    {['All', 'Calls', 'System', 'Agents'].map(tab => (
+                      <button 
+                        key={tab}
+                        onClick={() => setNotifTab(tab.toLowerCase())}
+                        className={`border-b-2 px-1 pb-2 text-sm font-medium transition-colors ${notifTab === tab.toLowerCase() ? 'border-[#00ff88] text-[#00ff88]' : 'border-transparent text-[#6b6b7b] hover:text-[#e5e5e5]'}`}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="max-h-[380px] overflow-y-auto p-4 space-y-5">
+                    <div>
+                      <div className="mb-2.5 text-xs font-semibold text-[#6b6b7b]">Today</div>
+                      <div className="space-y-2">
+                        {notifs.filter(n => n.section === 'Today').map(n => (
+                          <div key={n.id} className="group flex gap-3 rounded-lg border border-[#2a2a3a]/50 bg-[#1a1a24]/40 p-3 transition-colors hover:border-[#3a3a4a] hover:bg-[#1a1a24]/80 cursor-pointer">
+                            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${n.bg}`}>
+                              {n.icon}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-sm font-medium text-[#e5e5e5] truncate">{n.title}</h4>
+                              <p className="mt-0.5 text-xs text-[#6b6b7b] line-clamp-2">{n.desc}</p>
+                              <span className="mt-1 block text-[10px] text-[#4a4a5a]">{n.time}</span>
+                            </div>
+                            {n.unread && (
+                              <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#00ff88] shadow-[0_0_8px_rgba(0,255,136,0.5)]" />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <div className="mb-2.5 text-xs font-semibold text-[#6b6b7b]">Earlier</div>
+                      <div className="space-y-2">
+                        {notifs.filter(n => n.section === 'Earlier').map(n => (
+                          <div key={n.id} className="group flex gap-3 rounded-lg border border-[#2a2a3a]/50 bg-[#1a1a24]/40 p-3 transition-colors hover:border-[#3a3a4a] hover:bg-[#1a1a24]/80 cursor-pointer">
+                            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${n.bg}`}>
+                              {n.icon}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-sm font-medium text-[#e5e5e5] truncate">{n.title}</h4>
+                              <p className="mt-0.5 text-xs text-[#6b6b7b] line-clamp-2">{n.desc}</p>
+                              <span className="mt-1 block text-[10px] text-[#4a4a5a]">{n.time}</span>
+                            </div>
+                            {n.unread && (
+                              <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#00ff88] shadow-[0_0_8px_rgba(0,255,136,0.5)]" />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-[#2a2a3a]/50 p-3 text-center">
+                    <button className="text-sm font-medium text-[#00ff88] hover:underline transition-all">
+                      View All Notifications →
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="relative">
               <button onClick={() => setShowProfileMenu(!showProfileMenu)} className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
@@ -988,7 +1310,7 @@ export function VartaSyncDashboard({ onLogout }: DashboardProps) {
             </div>
           </div>
         </header>
-        {vw === "dash" ? <DashView setVw={setVw} /> : <LiveView />}
+        {vw === "dash" ? <DashView setVw={setVw} leads={leads} /> : <LiveView leads={leads} setLeads={setLeads} />}
       </main>
     </div>
   )

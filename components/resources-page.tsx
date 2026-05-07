@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useTheme } from "next-themes"
 import { Users, Sun, Moon, Search, BookOpen, FileText, Code, Video, BarChart3, HelpCircle, ArrowRight, ExternalLink } from "lucide-react"
 
 interface Props {
@@ -10,8 +11,15 @@ interface Props {
 }
 
 export function ResourcesPage({ onBack, onLogin, onNavigate }: Props) {
-  const [dark, setDark] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
   const [activeTab, setActiveTab] = useState("all")
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const dark = mounted ? theme === "dark" : true
 
   const t = {
     bg: dark ? "#0a0a0f" : "#f8faf9",
@@ -68,7 +76,7 @@ export function ResourcesPage({ onBack, onLogin, onNavigate }: Props) {
             <button onClick={() => onNavigate("contact")} className="transition-colors duration-300 hover:opacity-80" style={{ color: t.textMuted }}>Contact Sales</button>
           </div>
           <div className="flex items-center gap-4">
-            <button onClick={() => setDark(!dark)} className="flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-300 hover:scale-105" style={{ borderColor: t.border, backgroundColor: t.bgCard }}>
+            <button onClick={() => setTheme(dark ? "light" : "dark")} className="flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-300 hover:scale-105" style={{ borderColor: t.border, backgroundColor: t.bgCard }}>
               {dark ? <Sun className="h-5 w-5" style={{ color: t.accent }} /> : <Moon className="h-5 w-5" style={{ color: t.textMuted }} />}
             </button>
             <button onClick={onLogin} className="rounded-xl px-6 py-2.5 font-semibold transition-all duration-300" style={{ backgroundColor: t.accent, color: "#0a0a0f", boxShadow: t.accentGlow }}>
